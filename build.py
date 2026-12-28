@@ -99,6 +99,7 @@ def trace(src: str, args: list) -> dict:
         if isinstance(node, (ast.For, ast.While)):
             step["h"] = node.col_offset  # a loop head starts a new row in the trace table
         if expr is not None:
+            step["e"] = ast.unparse(expr)
             step["w"] = ast.unparse(Substitute(env).visit(copy.deepcopy(expr)))
             step["r"] = [element(n, env) for n in ast.walk(expr)
                          if isinstance(n, ast.Subscript) and type(evaluate(n, env)) is int]
@@ -187,7 +188,7 @@ def swap_extremes(x):
 
 
 TRACE = [
- dict(id="maximo", t="Largest value and its position", ref="Exercises 2, no. 8", tip="The test is >, so you keep the position of the first largest value. With >= you would keep the last one.",
+ dict(id="maximo", t="Largest value and its position", ref="Exercise sheet 2, question 8", tip="The test is >, so you keep the position of the first largest value. With >= you would keep the last one.",
   code="""def max_pos(x):
     largest = x[0]
     pos = 0
@@ -196,7 +197,7 @@ TRACE = [
             largest = x[i]
             pos = i
     return largest, pos""", runs=[[[7, 12, 9, 12, 15]], [[4, 3, 8, 8, 6]], [[-5, -2, -9, 0, -1]]]),
- dict(id="armstrong", t="Armstrong numbers", ref="Exercises 1, no. 20", tip="n % 10 gives the last digit and n // 10 throws it away. That is how you walk through the digits of any number.",
+ dict(id="armstrong", t="Armstrong numbers", ref="Exercise sheet 1, question 20", tip="n % 10 gives the last digit and n // 10 throws it away. That is how you walk through the digits of any number.",
   code="""def sum_of_cubes(n):
     total = 0
     while n > 0:
@@ -213,7 +214,7 @@ TRACE = [
         previous = last
         last = term
     return last""", runs=[[6], [7], [5]]),
- dict(id="inverter", t="Reverse a vector", ref="Exercises 2, no. 15", tip="n // 2 swaps are enough. If the loop ran to n, each pair would swap twice and the vector would end up as it started.",
+ dict(id="inverter", t="Reverse a vector", ref="Exercise sheet 2, question 15", tip="n // 2 swaps are enough. If the loop ran to n, each pair would swap twice and the vector would end up as it started.",
   code="""def reverse(x):
     n = len(x)
     for i in range(n // 2):
@@ -240,7 +241,7 @@ TRACE = [
 ]
 
 COMPLETE = [
- dict(id="ultimo-maximo", t="The last largest value", ref="Exercises 1, no. 9", goal="Return the largest element and the position where it appears last.",
+ dict(id="ultimo-maximo", t="The last largest value", ref="Exercise sheet 1, question 9", goal="Return the largest element and the position where it appears last.",
   code="""def last_max(x):
     largest = @0
     pos = 0
@@ -249,7 +250,7 @@ COMPLETE = [
             largest = x[i]
             pos = i
     return largest, pos""", gaps=[["0", "x[0]"], [">", ">=", "=="]], ref_=last_max, inputs=vectors([-2, -1, 0, 1, 2], 4, 1)),
- dict(id="trocar", t="Swap largest and smallest", ref="Exercises 2, no. 9", goal="imax and imin already hold the right positions. Make the swap in three lines.",
+ dict(id="trocar", t="Swap largest and smallest", ref="Exercise sheet 2, question 9", goal="imax and imin already hold the right positions. Make the swap in three lines.",
   code="""def swap(x):
     imax = 0
     imin = 0
@@ -262,7 +263,7 @@ COMPLETE = [
     @1
     @2
     return x""", gaps=[["x[imax] = x[imin]", "x[imin] = aux", "aux = x[imax]"]] * 3, ref_=swap_extremes, inputs=vectors([-1, 0, 1, 2], 4, 1)),
- dict(id="inverter-poupado", t="Reverse in half the steps", ref="Exercises 2, no. 15", goal="Reverse the order of the elements of the vector.",
+ dict(id="inverter-poupado", t="Reverse in half the steps", ref="Exercise sheet 2, question 15", goal="Reverse the order of the elements of the vector.",
   code="""def reverse(x):
     n = len(x)
     for i in range(@0):
@@ -270,7 +271,7 @@ COMPLETE = [
         x[i] = x[@1]
         x[@1] = aux
     return x""", gaps=[["n", "n // 2", "n // 2 + 1"], ["n - i", "n - 1 - i", "n - i + 1"]], ref_=lambda x: x[::-1], inputs=vectors([0, 1, 2, 3], 5)),
- dict(id="primo", t="Prime without waste", ref="Exercises 1, no. 17", goal="Return True if n is prime. More than one answer is correct, but only one earns 20.",
+ dict(id="primo", t="Prime without waste", ref="Exercise sheet 1, question 17", goal="Return True if n is prime. More than one answer is correct, but only one earns 20.",
   code="""def is_prime(n):
     if n < @0:
         return False
@@ -286,7 +287,7 @@ COMPLETE = [
         reverse = @1
         n = n // 10
     return reverse == @2""", gaps=[["n > 9", "n > 0"], ["reverse + n % 10", "reverse * 10 + n % 10", "reverse + 10 * n"], ["n", "original"]], ref_=lambda n: str(n) == str(n)[::-1], inputs=[[n] for n in range(1, 1300)]),
- dict(id="produto", t="Matrix product", ref="Exercises 3, no. 12", goal="Compute C = A B. A has as many columns as B has rows.",
+ dict(id="produto", t="Matrix product", ref="Exercise sheet 3, question 12", goal="Compute C = A B. A has as many columns as B has rows.",
   code="""def product(A, B):
     C = [[0] * len(B[0]) for i in range(len(A))]
     for i in range(len(A)):
@@ -302,14 +303,14 @@ def second(x):
 
 
 BREAK = [
- dict(id="max-zero", t="The suspicious maximum", ref="Exercises 2, no. 8", kind="vec", goal="It should return the largest element of the vector.", why="Starting at 0 assumes that some value is positive. Always start from the first element, x[0].",
+ dict(id="max-zero", t="The suspicious maximum", ref="Exercise sheet 2, question 8", kind="vec", goal="It should return the largest element of the vector.", why="Starting at 0 assumes that some value is positive. Always start from the first element, x[0].",
   code="""def maximum(x):
     largest = 0
     for i in range(len(x)):
         if x[i] > largest:
             largest = x[i]
     return largest""", ref_=max, inputs=vectors(range(-2, 3), 4, 1)),
- dict(id="primo-falso", t="The prime that isn't", ref="Exercises 1, no. 17", kind="int", goal="It should return True only when n is prime.", why="range leaves out its upper limit. The + 1 is missing, so squares of primes pass as primes.",
+ dict(id="primo-falso", t="The prime that isn't", ref="Exercise sheet 1, question 17", kind="int", goal="It should return True only when n is prime.", why="range leaves out its upper limit. The + 1 is missing, so squares of primes pass as primes.",
   code="""def is_prime(n):
     if n < 2:
         return False
@@ -328,7 +329,7 @@ BREAK = [
         elif x[i] > second and x[i] < largest:
             second = x[i]
     return second""", ref_=second, inputs=[a for a in vectors(range(-2, 3), 4, 2) if len(set(a[0])) > 1]),
- dict(id="repetidos", t="Repeats on the loose", ref="Exercises 2, no. 18", kind="vec", goal="It should return the vector without repeated elements, in order of appearance.", why="It only compares neighbours. Two equal values with another between them slip through: you have to search the whole of y.",
+ dict(id="repetidos", t="Repeats on the loose", ref="Exercise sheet 2, question 18", kind="vec", goal="It should return the vector without repeated elements, in order of appearance.", why="It only compares neighbours. Two equal values with another between them slip through: you have to search the whole of y.",
   code="""def no_repeats(x):
     y = [x[0]]
     for i in range(1, len(x)):
@@ -430,11 +431,11 @@ C2 = [[24, 55, 78, 2, 45], [50, 7, 49, 90, 10]]
 B3 = [[1, -2, 3], [2, 0, -1]]
 # asks: (1-based line whose result is asked, variable)
 MATLAB = [
- dict(id="m-colunas", t="Delete and join", ref="MATLAB exercises, no. 4", tip="A(:,2)=[] deletes the whole column, and end now means the new last column.",
+ dict(id="m-colunas", t="Delete and join", ref="MATLAB sheet, question 4", tip="A(:,2)=[] deletes the whole column, and end now means the new last column.",
   asks=[[2, "A"], [3, "A"], [4, "B"]], runs=[dict(code=f"A = {mat(a)};\nA(:,2) = [];\nA(:,end) = 2*A(:,end-1);\nB = [A; sum(A)]", out=m1(a)) for a in A1]),
- dict(id="m-find", t="find gives positions", ref="MATLAB exercises, no. 4", tip="find returns indices, not values. And in MATLAB the first index is 1.",
+ dict(id="m-find", t="find gives positions", ref="MATLAB sheet, question 4", tip="find returns indices, not values. And in MATLAB the first index is 1.",
   asks=[[2, "F"], [3, "C"], [4, "s"]], runs=[dict(code=f"C = {mat([c])};\nF = find(C >= 50)\nC(F) = 0\ns = sum(C)", out=m2(c)) for c in C2]),
- dict(id="m-ponto", t="With and without the dot", ref="MATLAB exercises, no. 1", tip="With the dot, it works element by element. Without it, it is a matrix product: row times column gives a number, column times row gives a matrix.",
+ dict(id="m-ponto", t="With and without the dot", ref="MATLAB sheet, question 1", tip="With the dot, it works element by element. Without it, it is a matrix product: row times column gives a number, column times row gives a matrix.",
   asks=[[2, "D"], [3, "E"], [4, "p"], [5, "M"]], runs=[dict(code=f"B = {mat([b])};\nD = B.^2\nE = B.*D\np = B*B'\nM = B'*B", out=m3(b)) for b in B3]),
  dict(id="m-ciclo", t="One row at a time", ref="Exam-style question", tip="G(i,:) is the whole of row i. One for loop that fills rows replaces the two loops you need in Python.",
   asks=[[1, "j"], [5, "G"], [6, "H"]], runs=[dict(code=f"j = {a}:{a + 2}\nG = zeros(3);\nfor i = 1:size(G,1)\n    G(i,:) = j*i;\nend\nH = G(2:3, [1 end])", out=m4([a, a + 1, a + 2])) for a in (2, 5)]),
@@ -442,19 +443,19 @@ MATLAB = [
 
 
 MATLAB += [
- dict(id="m-indices", t="Indices and steps", ref="MATLAB exercises, no. 4", tip="start:step:end only reaches the end if the steps land on it. X(end+1) adds a position to the vector.",
+ dict(id="m-indices", t="Indices and steps", ref="MATLAB sheet, question 4", tip="start:step:end only reaches the end if the steps land on it. X(end+1) adds a position to the vector.",
   asks=[[1, "X"], [2, "Y"], [3, "X"], [4, "Z"]], runs=[dict(code=f"X = {c}\nY = X(2:2:end)\nX(end+1) = 7\nZ = X([1 end 1])", out=m_index(x)) for c, x in (("10:-2:1", [10, 8, 6, 4, 2]), ("3:3:16", [3, 6, 9, 12, 15]))]),
  dict(id="m-cresce", t="The vector that grows", ref="Exam-style question", tip="Assigning to a position that does not exist makes the vector grow, and MATLAB fills the rest with zeros.",
   asks=[[2, "W"], [3, "W"], [4, "W"], [5, "T"]], runs=[dict(code=f"clear\nW({n}) = {v}\nW(1:2:5) = 4\nW(end) = []\nT = [W; 2*W]", out=m_grow(n, v)) for n, v in ((5, 9), (6, 3))]),
- dict(id="m-blocos", t="Building with blocks", ref="MATLAB exercises, no. 11", tip="A space joins side by side and a semicolon joins below. The sizes have to fit.",
+ dict(id="m-blocos", t="Building with blocks", ref="MATLAB sheet, question 11", tip="A space joins side by side and a semicolon joins below. The sizes have to fit.",
   asks=[[2, "B"], [3, "C"], [4, "D"], [5, "E"]], runs=[dict(code=f"A = {mat(a)};\nB = [A eye(2)]\nC = [B; ones(1,4)]\nD = C(2:3, 3:4)\nE = C(:,1)'", out=m_blocks(a)) for a in ([[5, 2], [3, 4]], [[-1, 6], [8, 0]])]),
  dict(id="m-maximos", t="Three different maxima", ref="Exam-style question", tip="max(A) gives the maximum of each column and max(A,[],2) of each row. But max(A,2) compares each element with the number 2.",
   asks=[[2, "c"], [3, "l"], [4, "P"], [5, "s"], [6, "t"]], runs=[dict(code=f"A = {mat(a)};\nc = max(A)\nl = max(A,[],2)\nP = max(A,2)\ns = sum(A,2)\nt = max(max(A))", out=m_max(a)) for a in ([[1, 8, 0], [5, 2, 6]], [[3, -4, 1], [0, 7, 9]])]),
- dict(id="m-logico", t="Choosing with conditions", ref="MATLAB exercises, no. 4", tip="A comparison gives a vector of zeros and ones. Sum it to count elements, or use it as an index to pick them.",
+ dict(id="m-logico", t="Choosing with conditions", ref="MATLAB sheet, question 4", tip="A comparison gives a vector of zeros and ones. Sum it to count elements, or use it as an index to pick them.",
   asks=[[2, "L"], [3, "n"], [4, "P"], [5, "X"]], runs=[dict(code=f"X = {mat([x])};\nL = X > 5\nn = sum(L)\nP = X(isprime(X))\nX(L & X < 10) = 0", out=m_mask(x)) for x in ([4, 7, 2, 9, 11, 6], [13, 5, 8, 10, 3, 7])]),
- dict(id="m-acumular", t="Keep every product", ref="MATLAB exercises, no. 6", tip="V(k) = p stores the value of p on each pass. Subtracting V shifted by one position gives the successive differences.",
+ dict(id="m-acumular", t="Keep every product", ref="MATLAB sheet, question 6", tip="V(k) = p stores the value of p on each pass. Subtracting V shifted by one position gives the successive differences.",
   asks=[[5, "V"], [6, "d"]], runs=[dict(code=f"p = 1; V = [];\nfor k = 1:{n}\n    p = p*k;\n    V(k) = p;\nend\nd = V(2:end) - V(1:end-1)", out=m_factorial(n)) for n in (4, 5)]),
- dict(id="m-enquanto", t="Stopping at the right time", ref="MATLAB exercises, no. 10", tip="The loop stops only after storing the first term that reaches the limit. That term stays in the vector too.",
+ dict(id="m-enquanto", t="Stopping at the right time", ref="MATLAB sheet, question 10", tip="The loop stops only after storing the first term that reaches the limit. That term stays in the vector too.",
   asks=[[6, "a"], [7, "n"], [8, "k"]], runs=[dict(code=f"a = 1; n = 1;\nwhile a(n) < {q}\n    n = n + 1;\n    a(n) = a(n-1) + n^2;\nend\na\nn\nk = find(a > 10, 1)", out=m_while(q)) for q in (40, 14)]),
  dict(id="m-funcao", t="Inside and outside the function", ref="Exam-style question", tip="The function works on a copy. B receives the result, but A stays the same.",
   asks=[[2, "B"], [3, "d"], [4, "C"]], runs=[dict(code=f"A = {mat(a)};\nB = change(A)\nd = size(B)\nC = A(:,1)'\n\n% file change.m\nfunction X = change(X)\nfor i = 1:size(X,1)\n    id = find(X(i,:) < 0);\n    X(i,id) = i;\nend\nX = [X; sum(X)];\nend", out=m_function(a)) for a in ([[4, -3, 1], [-6, 2, -1]], [[-2, 5, 0], [3, -7, 8]])]),
@@ -479,7 +480,8 @@ def main() -> None:
         ref, inputs = lv.pop("ref_"), lv.pop("inputs")
         cases = [(a[0], outcome(lv["code"], a)[0], repr(ref(copy.deepcopy(a[0])))) for a in inputs]
         size = (lambda v: v) if lv["kind"] == "int" else len
-        lv["min"] = min(size(v) for v, got, want in cases if got != want)
+        broken = min((v for v, got, want in cases if got != want), key=size)
+        lv["min"], lv["win"] = size(broken), repr(broken)
         samples[lv["id"]] = cases
         levels.append(lv | {"m": "parte"})
         log.info("%-18s smallest: %s", lv["id"], lv["min"])
