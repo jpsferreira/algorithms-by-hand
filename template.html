@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Algorithms by Hand</title>
+<meta name="claude:search" content="Learning game for an introductory programming course. Students trace Python by hand in a trace table, fill gaps using as few steps as possible, find the smallest input that breaks a wrong program, and work out MATLAB matrices, with marks out of 20. Looks like an open exercise book: blue cover, printed question, squared paper, blue pen and red marking. Also: code tracing trainer, desk checking, exam practice.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Kalam:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--sheet:light-dark(#fff,#12162c);--ink:light-dark(#161a2e,#eceffc);--soft:light-dark(#5a607c,#a6aed0);--sq:light-dark(#c6d6fa,#222b52);--rule:light-dark(#161a2e,#8f9ac9);--cover:light-dark(#1c39c9,#17237a);--pen:light-dark(#1c39c9,#a9b8ff);--red:light-dark(#cf1129,#ff8a96);--mark:light-dark(#ffe45c,#5c5010)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sheet);color:var(--ink);font:17px/1.5 'Atkinson Hyperlegible Next',system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+code,pre,.mono{font-family:'Atkinson Hyperlegible Mono',ui-monospace,monospace}code{overflow-wrap:anywhere}
+#app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
+
+aside{background:var(--cover);color:#fff;padding:32px 20px 24px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+aside :focus-visible{outline-color:#fff}
+h1{font-size:34px;line-height:1;font-weight:800;letter-spacing:-.03em;margin:0}
+#tag{margin:12px 0 0;font-size:16px;line-height:1.4}
+#menu{display:none}
+#mark{margin:18px 0 22px;font-size:15px;line-height:1.35}#mark b{font-size:19px}
+.done{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;margin-bottom:10px;max-width:232px}.done i{aspect-ratio:1;border:1.5px solid #ffffff80}.done i.on{background:#fff;border-color:#fff}
+nav button{display:flex;width:100%;align-items:baseline;justify-content:space-between;gap:10px;min-height:40px;padding:7px 10px;border:0;background:none;color:#fff;text-align:left;line-height:1.3}
+nav>button{font-weight:800;font-size:19px;border-top:1.5px solid #ffffff59;padding:11px 0;min-height:48px}nav>button span{font-weight:400;font-size:15px}
+nav div{margin:0 -10px 14px}nav div button{font-size:16px}nav div button:hover{background:#ffffff1f}
+nav div button[aria-current]{background:var(--sheet);color:var(--ink);font-weight:600}
+nav b{font:700 19px/1 Kalam,cursive}nav [aria-current] b{color:var(--red)}
+.about{margin-top:auto;padding-top:20px;font-size:14px;line-height:1.45}.about p{margin:0 0 10px}.about button{min-height:40px;border:1.5px solid #fff;background:none;color:#fff;padding:6px 12px}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#print{padding:32px clamp(20px,3vw,44px) 48px}
+h2{font-size:clamp(28px,2.9vw,40px);line-height:1.05;font-weight:800;letter-spacing:-.025em;margin:0 0 8px;text-wrap:balance}
+.ref{color:var(--soft);font-size:15px;margin:0 0 16px}.goal{margin:0 0 24px;max-width:52ch}
+pre{margin:0 calc(-1*clamp(20px,3vw,44px));overflow-x:auto;font-size:15px;line-height:30px;border-block:1.5px solid var(--rule);padding:10px 0}
+pre div{width:max-content;min-width:100%;padding:0 14px 0 0;display:flex;align-items:center}pre div::before{content:attr(data-n);flex:none;width:clamp(38px,4vw,56px);padding-right:16px;text-align:right;color:var(--soft)}
+pre div>span{white-space:pre}pre .on{background:var(--mark)}
+pre button{min-height:36px;margin:3px 0;padding:0 8px;border:2px dashed var(--pen);background:var(--sheet);color:var(--pen);font-weight:700}pre button.set{border-style:solid}pre button[aria-expanded=true]{background:var(--pen);color:var(--sheet)}
+
+/* Everything on the squared paper is a multiple of 20px, so it sits on the squares. */
+#paper{--s:20px;background:linear-gradient(var(--sq) 1px,transparent 1px) 0 -1px/20px 20px,linear-gradient(90deg,var(--sq) 1px,transparent 1px) -1px 0/20px 20px,var(--sheet);border-left:1.5px solid var(--rule);padding:0 20px 60px 40px;line-height:20px}
+#ask{position:sticky;top:0;z-index:1;background:var(--sheet);margin:0 -20px 20px -40px;padding:20px 20px 20px 40px;min-height:160px;border-bottom:1.5px solid var(--rule);display:flow-root}
+#ask p{margin:0 0 10px;max-width:56ch;line-height:1.4}#ask .q{font-weight:600;font-size:19px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.go,.alt{min-height:44px;padding:0 20px;font-weight:600;border:2px solid var(--pen);background:var(--pen);color:var(--sheet)}.alt{background:var(--sheet);color:var(--pen)}
+.go:disabled{background:none;color:var(--soft);border:2px dashed var(--soft);cursor:default}
+.opts{display:grid;gap:8px;justify-items:start}.opts button{text-align:left}
+.type{height:44px;width:min(100%,220px);padding:0 12px;border:2px solid var(--pen);background:var(--sheet)}
+.hand,td input,.type{font:700 21px/20px Kalam,cursive;color:var(--pen)}
+.red{color:var(--red)}s.red{font-weight:400;text-decoration-thickness:2px;margin-right:5px}
+.block{overflow-x:auto;margin:0 -20px 20px -40px;padding:1px 20px 1px 40px}
+.name{height:20px;display:flex;gap:10px;font-size:16px}.name span{color:var(--soft);font-size:15px}
+table{border-collapse:separate;border-spacing:0}
+th{height:20px;padding:0;font:15px/20px 'Atkinson Hyperlegible Mono',monospace;color:var(--soft);white-space:nowrap;text-align:center}
+td{height:40px;min-width:40px;padding:0 6px;text-align:center;white-space:nowrap;box-shadow:0 0 0 .75px var(--rule);background:var(--sheet)}
+.vals td{min-width:60px;width:60px;padding:0 2px}.vals th.side{width:20px;padding-right:0}
+td.read{background:var(--mark)}td.now{box-shadow:inset 0 0 0 2.5px var(--pen)}
+td input{width:0;min-width:100%;height:40px;padding:0;border:0;background:none;text-align:center}td input::placeholder{color:var(--soft);opacity:.75;font-weight:400}
+.trace{margin-top:20px}.trace th{height:40px;padding:0 4px;color:var(--ink);box-shadow:0 0 0 .75px var(--rule);background:var(--sheet);font-weight:700}.trace td{padding:0 2px}td.given{font:16px/20px 'Atkinson Hyperlegible Mono',monospace}
+.tries td{padding:0 14px;text-align:left}.tries th{text-align:left;padding:0 14px}.tries td.long{white-space:normal;overflow-wrap:anywhere}
+.bars{display:grid;grid-template-columns:80px minmax(0,1fr);gap:20px 0;margin-top:20px}.bars div{height:20px}.bars div div{background:var(--pen);color:var(--sheet);min-width:44px;padding:0 6px;text-align:right;font-weight:600;font-size:15px}.bars .best div{background:var(--ink)}
+.grade{float:right;position:relative;width:112px;height:92px;margin:-4px 0 4px 16px;display:grid;place-items:center;font:700 48px/1 Kalam,cursive;color:var(--red);padding-top:12px}
+.grade svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--red);stroke-width:3.5;stroke-linecap:round}
+.grade path{stroke-dasharray:1;animation:ring .7s ease-out}@keyframes ring{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.grade path{animation:none}}
+
+@media(max-width:1080px){#app{display:block}
+aside{position:static;height:auto;padding:14px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 16px}
+h1{font-size:clamp(22px,6.4vw,28px)}#tag{display:none}#menu{display:block;min-height:44px;padding:0 16px;border:2px solid #fff;background:none;color:#fff;font-weight:600}
+#mark{margin:4px 0 0;grid-column:1/-1}.done{display:none}#mark br{display:none}#mark b{font-size:inherit}
+nav,.about{display:none;grid-column:1/-1}.open nav,.open .about{display:block}.open nav{margin-top:12px}nav button,.about button{min-height:44px}
+#print{padding-top:24px}}
+@media(max-width:720px){main{display:block}#print{padding-bottom:28px}#paper{border-left:0;border-top:1.5px solid var(--rule);margin-top:0;padding-left:20px}#print pre{border-bottom:0}#print{padding-bottom:0}#ask{margin-left:-20px;padding:14px 20px;min-height:132px}#ask .q{font-size:18px}.block{margin-left:-20px;padding-left:20px}.grade{width:92px;height:76px;font-size:40px}}
+</style></head><body>
+<div id="app"><aside id="rail"><h1>Algorithms by Hand</h1><p id="tag">Learn algorithms and the basics of code, one line at a time.</p><button id="menu" aria-expanded="false">Exercises</button><div id="mark"></div><nav id="nav" aria-label="Exercises"></nav>
+<div class="about"><p>Each exercise is marked out of 20. Your best mark is kept, in this browser only. A step is one line of code executed.</p><p>The questions are original, based on the lectures and exercise sheets of Programação de Computadores I. Python answers come from running the code; MATLAB answers were worked out separately.</p><button id="wipe">Delete my marks</button></div></aside>
+<main><section id="print" aria-label="Question"></section><section id="paper" aria-label="Your working"></section></main></div>
+<script>{
+const LEVELS=/*LEVELS*/[];
+/*BUGS*/
+const py=v=>Array.isArray(v)?'['+v.map(py).join(', ')+']':v===true?'True':v===false?'False':String(v);
+const prime=n=>{if(n<2)return false;for(let d=2;d*d<=n;d++)if(n%d===0)return false;return true};
+const BUGS={
+'max-zero':[x=>{let m=0;for(const v of x)if(v>m)m=v;return m},x=>Math.max(...x)],
+'primo-falso':[n=>{if(n<2)return false;for(let d=2;d<Math.floor(Math.sqrt(n));d++)if(n%d===0)return false;return true},prime],
+'segundo':[x=>{let m=x[0],s=x[0];for(const v of x.slice(1)){if(v>m){s=m;m=v}else if(v>s&&v<m)s=v}return s},x=>{const m=Math.max(...x);return Math.max(...x.filter(v=>v<m))}],
+'repetidos':[x=>x.filter((v,i)=>i===0||v!==x[i-1]),x=>[...new Set(x)]],
+'ordenar':[x=>{for(let i=0;i<x.length-1;i++)if(x[i]>x[i+1])[x[i],x[i+1]]=[x[i+1],x[i]];return x},x=>x.sort((a,b)=>a-b)],
+'capicua-falsa':[n=>{let p=n;while(p>9)p=Math.floor(p/10);return p===n%10},n=>String(n)===[...String(n)].reverse().join('')]};
+/*END*/
+const MODES={
+percorre:['Trace','Be the computer. Follow the highlighted line and write what it does in the trace table.'],
+completa:['Complete','Tap each gap and choose what goes in it. For a 20, the program must be correct and take as few steps as possible.'],
+parte:['Break','This program looks right, but it isn’t. Find the smallest input that makes it fail.'],
+matlab:['MATLAB','Work out the result of each highlighted line and write it on the squared paper.']};
+const $=i=>document.getElementById(i),q=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let best={};try{best=JSON.parse(localStorage.getItem('passo-notas'))||{}}catch{}
+const save=()=>{try{localStorage.setItem('passo-notas',JSON.stringify(best))}catch{}};
+let S={};
+const lv=()=>LEVELS.find(l=>l.id===S.id);
+const num=t=>{t=t.trim().replace(/[−–]/g,'-');return /^[+-]?\d+$/.test(t)?Number(t):null};
+const fresh=(id,run=0)=>({id,run,k:0,ok:0,all:0,miss:0,say:'',pick:[],open:null,end:null,marks:{},gave:{},tries:[]});
+const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+const truth=b=>b?'True':'False';
+
+function finish(g,text){const l=lv();S.end=g;S.say=text;if(!(best[l.id]>=g)){best[l.id]=g;save()}}
+const asked=s=>'c' in s||s.ask;
+const skip=()=>{const st=lv().runs[S.run].steps;while(S.k<st.length&&!asked(st[S.k]))S.k++};
+function start(id,run=0){S=fresh(id,run);if(lv().m==='percorre')skip();draw()}
+
+const lines=(c,on)=>'<pre tabindex="0" aria-label="Code">'+c.split('\n').map((t,i)=>`<div data-n="${i+1}"${i+1===on?' class="on" aria-current="step"':''}><span>${t||' '}</span></div>`).join('')+'</pre>';
+function after(bare){const l=lv(),n=LEVELS[LEVELS.indexOf(l)+1];
+return `<div class="grade" role="img" aria-label="Mark: ${S.end} out of 20"><svg viewBox="0 0 112 92" aria-hidden="true"><path pathLength="1" d="M78 8C46-2 8 14 5 46s34 44 62 40 44-26 40-48S76 4 44 12"/></svg>${S.end}</div>${S.say}`+(bare?'':`<div class="row">${n?'<button class="go" data-a="next">Next exercise</button>':''}<button class="alt" data-a="again">${l.runs?.length>1?'Try new numbers':'Start again'}</button></div>`)}
+const ask=h=>`<div id="ask" role="status">${S.end===null?h:after()}</div>`;
+
+// Each view returns [printed code, squared paper].
+function percorre(){const l=lv(),r=l.runs[S.run],cur=S.end===null?r.steps[S.k]:null,arr={},wrong={},wrote={},rows=[{}],heads={},isA=Array.isArray;
+const col=s=>s.n??'?'+s.q,scal=s=>!('n' in s)||(!s.i.length&&!isA(s.v));
+const all=r.steps.filter(scal),args=Object.keys(r.args).filter(n=>!isA(r.args[n]));
+const cols=[...new Set([...all.filter(s=>'h' in s&&s.n).map(col),...all.filter(s=>'c' in s).map(col),...args,...all.map(col)])];
+for(const n in r.args)if(isA(r.args[n]))arr[n]=structuredClone(r.args[n]);else rows[0][n]={v:r.args[n],given:1};
+r.steps.slice(0,S.k+(cur?1:0)).forEach((s,k)=>{const now=k===S.k&&cur;
+ if(scal(s)){const c=col(s);let w=rows.at(-1);
+  if('h' in s?Object.keys(w).some(x=>!(heads[x]<s.h)):c in w)rows.push(w={});
+  if('h' in s)heads[c]=s.h;
+  w[c]={v:'c' in s?truth(s.c):s.v,now,given:!asked(s),bad:S.gave[k]}}
+ else if(!now){if(!s.i.length)arr[s.n]=structuredClone(s.v);else{let a=arr[s.n];s.i.slice(0,-1).forEach(i=>a=a[i]);a[s.i.at(-1)]=s.v;wrote[s.n+s.i]=1;wrong[s.n+s.i]=S.gave[k]}}});
+const field=(old,name)=>`<input id="v" form="f" inputmode="text" autocomplete="off" aria-label="New value of ${name}"${old==null?'':` placeholder="${old}"`}>`;
+const val=(v,bad)=>(bad!=null?`<s class="red">${esc(bad)}</s><span class="red">${v}</span>`:v);
+const nm=cur&&'n' in cur?cur.n+cur.i.map(i=>`[${i}]`).join(''):'';
+const grids=Object.entries(arr).map(([n,a])=>{const M=isA(a[0]),R=M?a:[a];
+ return `<div class="block"><div class="name"><code>${n}</code></div><table class="vals"><tr>${M?'<th class="side"></th>':''}${R[0].map((_,j)=>`<th>${j}</th>`).join('')}</tr>${R.map((w,i)=>`<tr>${M?`<th class="side">${i}</th>`:''}${w.map((v,j)=>{const x=M?[i,j]:[j],now=cur&&cur.n===n&&cur.i.length&&same(cur.i,x),rd=cur?.r?.some(e=>e[0]===n&&same(e[1],x));
+  return `<td class="${now||wrote[n+x]?'hand':'given'}${rd?' read':''}${now?' now':''}">${now?field(v,nm):val(v,wrong[n+x])}</td>`}).join('')}</tr>`).join('')}</table></div>`}).join('');
+const table=cols.length?`<div class="block"><table class="trace"><tr>${cols.map(c=>`<th style="min-width:${Math.max(c[0]==='?'?100:60,20*Math.ceil((c.replace('?','').length*9.3+10)/20))}px">${esc(c.replace('?',''))}</th>`).join('')}</tr>${rows.map(w=>`<tr>${cols.map(c=>{const x=w[c];
+ return !x?'<td></td>':x.now?`<td class="now">${'c' in cur?'':field(null,nm)}</td>`:`<td class="${x.given?'given':'hand'}">${val(x.v,x.bad)}</td>`}).join('')}</tr>`).join('')}</table></div>`:'';
+const n=r.steps.filter(asked).length;
+const h=cur?(S.say||`<p>${MODES.percorre[1]}</p>`)+('c' in cur?`<p class="q">Line ${cur.l}: is <code>${esc(cur.q)}</code> true?</p><div class="row"><button class="alt" data-c="1">True</button><button class="alt" data-c="0">False</button><span class="ref" style="margin:0">${S.all+1} of ${n}</span></div>`
+ :`<form id="f"><p class="q">Line ${cur.l}: what goes into <code>${nm}</code>?</p><div class="row"><button class="go">Write it</button><span class="ref" style="margin:0">${S.all+1} of ${n}</span></div></form>`):'';
+return [lines(esc(l.code),cur?.l),ask(h)+grids+table]}
+
+function answer(good,given){const l=lv(),r=l.runs[S.run],s=r.steps[S.k];S.all++;if(good)S.ok++;else S.gave[S.k]=given;
+const right='c' in s?truth(s.c):String(s.v),why=s.w===right?`It is <b>${right}</b>.`:`<code>${esc(s.w)}</code> is <b>${right}</b>.`;
+S.say=good?`<p><b>Correct.</b> ${why}</p>`:`<p class="red"><b>Not ${esc(given)}.</b> ${why}</p>`;
+S.k++;skip();
+if(S.k>=r.steps.length)finish(Math.round(20*S.ok/S.all),S.say+`<p>${S.ok} of ${S.all} correct. The function returns <code>${esc(r.result)}</code>.</p><p>${l.tip}</p>`);draw()}
+
+function completa(){const l=lv();
+const src=esc(l.code).replace(/@(\d)/g,(_,k)=>{const p=S.pick[k];return `<button data-g="${k}" aria-expanded="${S.open===+k}" class="${p==null?'':'set'}">${p==null?'choose':esc(l.gaps[k][p])}</button>`});
+const full=l.gaps.every((_,k)=>S.pick[k]!=null);
+const h=S.open!==null?`<p class="q">What goes in this gap?</p><div class="opts">${l.gaps[S.open].map((o,i)=>`<button class="alt mono" data-o="${i}">${esc(o)}</button>`).join('')}</div>`
+:(S.say||`<p>${MODES.completa[1]}</p>`)+`<div class="row"><button class="go" data-a="test" ${full?'':'disabled'}>Test it on ${l.tests} inputs</button></div>`;
+const won=S.tries.filter(t=>t.steps),top=Math.max(...won.map(t=>t.steps),1);
+const bars=won.length?`<div class="name">Steps for the slowest input, <code>${esc(won.at(-1).worst)}</code></div><div class="bars">${won.map((t,i)=>`<div>Test ${S.tries.indexOf(t)+1}</div><div><div style="width:${100*t.steps/top}%">${t.steps}</div></div>`).join('')}<div>Best</div><div class="best"><div style="width:${100*l.best/top}%">${l.best}</div></div></div>`:'';
+const fails=S.tries.filter(t=>t.in!=null);
+return [lines(src),ask(h)+log(fails,'Inputs that failed')+bars]}
+const log=(t,title)=>t.length?`<div class="block"><div class="name">${title}</div><table class="tries"><tr><th>Input</th><th>Should give</th><th>Gives</th></tr>${t.map(x=>`<tr><td class="mono long">${esc(x.in)}</td><td class="mono long">${esc(x.want)}</td><td class="mono long${x.got!==x.want?' red':''}">${esc(x.got)}</td></tr>`).join('')}</table></div>`:'';
+
+function test(){const l=lv(),r=l.table[l.gaps.map((_,k)=>S.pick[k]).join('')];S.tries.push(r);
+if(!r.ok){S.miss++;S.end=null;S.say='<p class="red"><b>It fails.</b> The input below gives the wrong result. Change a gap and test again.</p>'}
+else{const top=r.steps===l.best;
+finish(Math.max(10,(top?20:14)-2*S.miss),top?'<p><b>Correct, in the fewest steps possible.</b></p>':'<p><b>Correct, but it takes more steps than it needs.</b></p><p>Change a gap and test again to raise your mark.</p>')}draw()}
+
+function parte(){const l=lv(),v=l.kind==='vec';
+const form=`<form id="f"><p class="q"><label for="v">${v?'Type a vector, such as 3, 1, 2':'Type a natural number'}</label></p><div class="row"><input id="v" class="type" inputmode="text" autocomplete="off" value="${esc(S.last??'')}"><button class="go">Run it</button>${S.end!==null&&LEVELS.at(-1)!==l?'<button type="button" class="alt" data-a="next">Next exercise</button>':''}</div></form>`;
+return [lines(esc(l.code)),`<div id="ask"><div role="status">${S.end===null?(S.say||`<p>${MODES.parte[1]}</p>`):after(!S.found)}</div>${S.found?'':form}</div>`+log(S.tries,'What you tried')]}
+
+function smash(t){const l=lv(),v=l.kind==='vec';S.last=t;const bad=m=>{S.end=null;S.say=`<p class="red">${m}</p>`;draw()};
+let x;if(v){x=t.replace(/[\[\]()]/g,' ').trim().split(/[\s,;]+/).map(num);if(!t.trim()||x.includes(null)||x.length>12)return bad('Type 1 to 12 whole numbers, separated by commas.')}
+else{x=num(t);if(x===null||x<1||x>1e9)return bad('Type a whole number from 1 to 1,000,000,000.')}
+if(l.id==='segundo'&&new Set(x).size<2)return bad('This vector needs at least two different values.');
+const [f,r]=BUGS[l.id],c=()=>v?[...x]:x,got=py(f(c())),want=py(r(c())),size=v?x.length:x;S.tries.push({in:py(x),want,got});
+if(got===want){S.miss++;S.end=null;S.say='<p><b>It survived.</b> That input gives the right result. Try another.</p>'}
+else if(size===l.min){S.found=1;finish(Math.max(10,20-S.miss),`<p><b>You broke it, with the smallest input possible.</b></p><p>${l.why}</p>`)}
+else finish(Math.max(10,14-S.miss),`<p><b>You broke it.</b> But a ${v?'shorter vector':'smaller number'} breaks it too. Find it to raise your mark.</p>`);draw()}
+
+function matlab(){const l=lv(),r=l.runs[S.run],now=S.end===null?l.asks[S.k]:null;
+const M=(k,ed)=>`<div class="block"><div class="name"><code>${l.asks[k][1]}</code><span>after line ${l.asks[k][0]}</span></div><table class="vals">${r.out[k].map((w,i)=>`<tr>${w.map((v,j)=>{const g=S.marks[k]?.[i]?.[j];
+ return ed?`<td class="now"><input id="c${i}-${j}" form="f" aria-label="${l.asks[k][1]}, row ${i+1}, column ${j+1}" autocomplete="off" inputmode="text"></td>`:`<td class="hand">${g===v?v:`<s class="red">${esc(g)}</s><span class="red">${v}</span>`}</td>`}).join('')}</tr>`).join('')}</table></div>`;
+const h=now?(S.say||`<p>${MODES.matlab[1]}</p>`)+`<form id="f"><p class="q">Line ${now[0]}: what is <code>${now[1]}</code> now?</p><div class="row"><button class="go">Write it</button><span class="ref" style="margin:0">${S.k+1} of ${l.asks.length}</span></div></form>`:'';
+return [lines(esc(r.code),now?.[0]),ask(h)+(now?M(S.k,1):'')+l.asks.slice(0,S.k).map((_,k)=>M(k)).reverse().join('')]}
+
+function fill(){const l=lv(),o=l.runs[S.run].out[S.k];
+const g=o.map((w,i)=>w.map((_,j)=>num($(`c${i}-${j}`).value)));
+if(g.flat().includes(null)){warn('Fill every square with a whole number.');return}
+const ok=g.flat().filter((v,i)=>v===o.flat()[i]).length,n=o.flat().length;S.marks[S.k]=g;S.ok+=ok/n;S.k++;
+S.say=ok===n?'<p><b>Correct.</b></p>':`<p class="red"><b>${ok} of ${n} correct.</b> The corrections are in red.</p>`;
+if(S.k===l.asks.length)finish(Math.round(20*S.ok/l.asks.length),S.say+`<p>${l.tip}</p>`);draw()}
+const warn=m=>{const f=$('f');(f.previousElementSibling??f).outerHTML=`<p class="red">${m}</p>`};
+
+const VIEW={percorre,completa,parte,matlab};
+function draw(){const l=lv(),y=q('#rail').scrollTop;
+$('nav').innerHTML=Object.entries(MODES).map(([m,[t]])=>{const L=LEVELS.filter(x=>x.m===m),d=L.filter(x=>best[x.id]!=null).length;
+ return `<button data-m="${m}" aria-expanded="${m===l.m}">${t}<span>${d} of ${L.length}</span></button>`+(m===l.m?`<div>${L.map(x=>`<button data-l="${x.id}"${x===l?' aria-current="page"':''}>${x.t}${best[x.id]!=null?`<b>${best[x.id]}</b>`:''}</button>`).join('')}</div>`:'')}).join('');
+const d=LEVELS.map(x=>best[x.id]).filter(v=>v!=null);
+$('mark').innerHTML=`<div class="done" aria-hidden="true">${LEVELS.map(x=>`<i class="${best[x.id]!=null?'on':''}"></i>`).join('')}</div>`+(d.length?`<b>Average ${(d.reduce((a,b)=>a+b)/d.length).toFixed(1)}</b><br> after ${d.length} of ${LEVELS.length} exercises`:`${LEVELS.length} exercises to get ready for the exam`);
+const [code,work]=VIEW[l.m]();
+$('print').innerHTML=`<h2>${l.t}</h2><p class="ref">${l.ref}</p>${l.goal?`<p class="goal">${l.goal}</p>`:''}${code}`;$('paper').innerHTML=work;q('#rail').scrollTop=y}
+const focus=()=>{const e=$('v')||$('c0-0')||q('[data-c]')||q('#ask button');if(!e)return;e.focus({preventScroll:true});e.scrollIntoView({block:'nearest'})};
+const menu=o=>{$('rail').classList.toggle('open',o);$('menu').setAttribute('aria-expanded',o)};
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,l=lv();
+if(b.id==='menu')menu(!$('rail').classList.contains('open'));
+else if(d.m){const L=LEVELS.filter(x=>x.m===d.m);go((L.find(x=>best[x.id]==null)??L[0]).id);q(`[data-m="${d.m}"]`)?.focus()}
+else if(d.l){menu(false);go(d.l)}
+else if(d.c){const s=l.runs[S.run].steps[S.k];answer(s.c===(d.c==='1'),truth(d.c==='1'));focus()}
+else if(d.g){S.open=S.open===+d.g?null:+d.g;S.end=null;S.say='';draw();(q('[data-o]')||q(`[data-g="${d.g}"]`)).focus({preventScroll:true});if(S.open!==null)$('ask').scrollIntoView({block:'nearest'})}
+else if(d.o){const g=S.open;S.pick[g]=+d.o;S.open=null;S.say='';draw();const n=l.gaps.findIndex((_,k)=>S.pick[k]==null),t=n<0?q('[data-a=test]'):q(`[data-g="${n}"]`);t.focus({preventScroll:true});t.scrollIntoView({block:'nearest'})}
+else if(d.a==='test')test();
+else if(d.a==='next')go(LEVELS[LEVELS.indexOf(l)+1].id);
+else if(d.a==='again'){start(l.id,l.runs?(S.run+1)%l.runs.length:0);focus()}
+else if(b.id==='wipe'){if(b.dataset.sure){best={};save();delete b.dataset.sure;b.textContent='Marks deleted';draw()}else{b.dataset.sure=1;b.textContent='Press again to delete'}}});
+document.addEventListener('submit',e=>{e.preventDefault();const m=lv().m;
+if(m==='percorre'){const v=num($('v').value);if(v===null){warn('Write a whole number in the blue square.');$('v').focus();return}answer(v===lv().runs[S.run].steps[S.k].v,v)}
+else if(m==='parte')smash($('v').value);else{const k=S.k;fill();if(S.k===k)return}focus()});
+const here=()=>LEVELS.some(l=>l.id===location.hash.slice(1))?location.hash.slice(1):LEVELS[0].id;
+function go(id){if(location.hash.slice(1)===id)start(id);else location.hash=id}
+addEventListener('hashchange',()=>{start(here());if(!$('rail').classList.contains('open'))scrollTo(0,0)});
+const boot=d=>{if(d?.S?.tries&&LEVELS.some(l=>l.id===d.S.id)){S=d.S;draw()}else start(here())};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}</script></body></html>
